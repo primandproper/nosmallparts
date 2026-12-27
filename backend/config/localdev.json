@@ -1,9 +1,7 @@
 {
 	"livekit": {},
 	"cookies": {
-		"base64EncodedHashKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWNvb2tpZS1oYXNoLWtleS0wMDA=",
-		"base64EncodedBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA=",
-		"lifetime": 2592000000000000
+		"lifetime": "720h0m0s"
 	},
 	"database": {
 		"provider": "sqlite",
@@ -13,15 +11,14 @@
 		"writeConnection": {
 			"database": "data/nosmallparts.db"
 		},
-		"pingWaitPeriod": 1000000000,
-		"maxPingAttempts": 50,
-		"connMaxLifetime": 1800000000000,
-		"maxIdleConns": 5,
-		"maxOpenConns": 7,
 		"runMigrations": true
 	},
 	"encoding": {
 		"contentType": "application/json"
+	},
+	"encryption": {
+		"provider": "aes",
+		"currentKeyID": "k1"
 	},
 	"grpcServer": {
 		"port": 50051
@@ -48,10 +45,9 @@
 			"owner"
 		],
 		"refreshTokens": {
-			"sweepInterval": 300000000000,
+			"sweepInterval": "5m0s",
 			"sweepJob": {
-				"interval": 300000000000,
-				"leaseTTL": 60000000000
+				"interval": "5m0s"
 			},
 			"ttl": 2592000000000000
 		},
@@ -62,26 +58,30 @@
 		"provider": "jwt",
 		"issuer": "nosmallparts",
 		"audience": "nosmallparts",
-		"base64EncodedSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA="
+		"currentKeyID": "k1"
 	},
 	"name": "nosmallparts",
 	"observability": {
-		"profiling": {
-			"serviceName": "nosmallparts"
+		"tracing": {
+			"service_name": "nosmallparts"
 		},
 		"logging": {
 			"serviceName": "nosmallparts",
 			"level": "debug",
 			"provider": "slog"
 		},
-		"metrics": {
+		"profiling": {
 			"serviceName": "nosmallparts"
 		},
-		"tracing": {
-			"service_name": "nosmallparts"
+		"metrics": {
+			"serviceName": "nosmallparts"
 		}
 	},
 	"shutdownTimeout": 30000000000,
+	"keys": {
+		"tokenSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA=",
+		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA="
+	},
 	"stages": {
 		"hostGrace": 15000000000,
 		"vacancyClaim": 45000000000,

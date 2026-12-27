@@ -15,7 +15,7 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/proto/stagepb"
 	"github.com/primandproper/nosmallparts/backend/internal/services/stages/ws"
 
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/gorilla/websocket"
 	"github.com/oklog/ulid/v2"

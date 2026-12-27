@@ -24,17 +24,19 @@ import (
 	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 	"github.com/primandproper/platform-go/v15/service"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/routing/backends/stdlib"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/routing/backends/stdlib"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
 
 	"github.com/samber/do/v2"
 	"github.com/shoenig/test/must"
@@ -86,18 +88,21 @@ func testConfig(dir string) *config.Config {
 		Identity: &identitycfg.Config{InvitationTTL: time.Hour},
 		SignIn: &signincfg.Config{
 			DefaultOwnerRoles: []string{"owner"},
-			RefreshTokens:     signincfg.RefreshTokensConfig{SweepInterval: pointer.To(time.Duration(0))},
+			RefreshTokens:     signincfg.RefreshTokensConfig{SweepInterval: pointer.To(primitivesconfig.Duration(0))},
 		},
 		Tokens: &tokenscfg.Config{
-			Provider:                tokenscfg.ProviderJWT,
-			Issuer:                  "nosmallparts-test",
-			Audience:                "nosmallparts-test",
-			Base64EncodedSigningKey: base64.URLEncoding.EncodeToString([]byte("nosmallparts-test-signing-key-00")),
+			Provider:     tokenscfg.ProviderJWT,
+			Issuer:       "nosmallparts-test",
+			Audience:     "nosmallparts-test",
+			CurrentKeyID: "k1",
 		},
 		Cookies: &cookies.Config{
-			Base64EncodedHashKey:  base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-cookie-hash-key-0000000")),
-			Base64EncodedBlockKey: base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-block-key-0000")),
-			Lifetime:              time.Hour,
+			Lifetime: primitivesconfig.Duration(time.Hour),
+		},
+		Encryption: &encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: "k1"},
+		Keys: config.KeysConfig{
+			TokenSigningKey: primitivesconfig.Secret(base64.URLEncoding.EncodeToString([]byte("nosmallparts-test-signing-key-00"))),
+			CookieBlockKey:  primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-block-key-0000"))),
 		},
 		Encoding: &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{
@@ -106,7 +111,7 @@ func testConfig(dir string) *config.Config {
 		},
 		// Port 0 is an ephemeral port, but a block holding nothing beyond its
 		// defaults is released as unconfigured, so each names one setting.
-		HTTPServer:  &httpserver.Config{StartupDeadline: 10 * time.Second},
+		HTTPServer:  &httpserver.Config{StartupDeadline: primitivesconfig.Duration(10 * time.Second)},
 		GRPCServer:  &grpcserver.Config{MaxReceiveMessageSize: grpcserver.DefaultMaxMessageSize},
 		GRPCWeb:     &service.GRPCWebConfig{PathPrefix: "/grpc"},
 		AdminEmails: testAdminEmails,

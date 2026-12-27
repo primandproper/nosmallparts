@@ -15,10 +15,10 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/domain/scripts"
 
 	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // The system user the sample plays belong to. It holds no password, so no

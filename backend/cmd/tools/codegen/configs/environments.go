@@ -9,17 +9,19 @@ import (
 	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
 	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
 	"github.com/primandproper/platform-go/v15/service"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/stdlib"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/stdlib"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
 )
 
 // Each builder returns a fully-formed *config.Config for one environment. The
@@ -35,12 +37,6 @@ import (
 // gRPC-web.
 
 const (
-	// replaceAtDeploy marks a secret the deployment supplies through the
-	// environment. Every one has a NOSMALLPARTS_ variable in the envvars
-	// package, so a deployment that forgot one fails loudly at the provider
-	// rather than quietly with a placeholder.
-	replaceAtDeploy = "REPLACE_AT_DEPLOY"
-
 	// httpPort is the one port a browser reaches: the web app, gRPC-web and
 	// the stage WebSocket. The native gRPC listener stays internal.
 	httpPort = 3001
@@ -67,7 +63,6 @@ const (
 // seal nothing outside a laptop.
 const (
 	localDevSigningKey = "nosmallparts-localdev-signing-00"
-	localDevHashKey    = "nosmallparts-localdev-cookie-hash-key-000"
 	localDevBlockKey   = "nosmallparts-localdev-blockkey00"
 )
 
@@ -77,6 +72,10 @@ const (
 	productionSigningKeyMarker = "REPLACE_AT_DEPLOY_signing_key_00"
 	productionBlockKeyMarker   = "REPLACE_AT_DEPLOY_block_key_0000"
 )
+
+// currentKeyID names the one key each keyset holds. Rotating means a second
+// key and a new name here.
+const currentKeyID = "k1"
 
 func base64URLKey(raw string) string {
 	return base64.URLEncoding.EncodeToString([]byte(raw))
@@ -89,7 +88,7 @@ func base64StdKey(raw string) string {
 // platform is what both environments share: every subsystem present, the
 // table prefixes left at their defaults because nosmallparts has the database
 // to itself, and migrations run on boot because one machine owns the file.
-func platform(level logging.Level, databasePath, signingKey string, cookieKeys *cookies.Config) service.Config {
+func platform(level logging.Level, databasePath string, cookieConfig *cookies.Config) service.Config {
 	return service.Config{
 		Name: config.DefaultServiceName,
 		Observability: observability.Config{
@@ -112,13 +111,14 @@ func platform(level logging.Level, databasePath, signingKey string, cookieKeys *
 			RefreshTokens:     signincfg.RefreshTokensConfig{TTL: refreshTokenTTL},
 		},
 		Tokens: &tokenscfg.Config{
-			Provider:                tokenscfg.ProviderJWT,
-			Issuer:                  tokenIssuer,
-			Audience:                tokenIssuer,
-			Base64EncodedSigningKey: signingKey,
+			Provider:     tokenscfg.ProviderJWT,
+			Issuer:       tokenIssuer,
+			Audience:     tokenIssuer,
+			CurrentKeyID: currentKeyID,
 		},
-		Cookies:  cookieKeys,
-		Encoding: &encoding.Config{ContentType: "application/json"},
+		Cookies:    cookieConfig,
+		Encryption: &encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: currentKeyID},
+		Encoding:   &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{
 			Provider: routingcfg.ProviderStdlib,
 			Stdlib:   &stdlib.Config{ServiceName: config.DefaultServiceName},
@@ -136,13 +136,12 @@ func buildLocalDevConfig() *config.Config {
 		Config: platform(
 			logging.DebugLevel,
 			"data/nosmallparts.db",
-			base64URLKey(localDevSigningKey),
-			&cookies.Config{
-				Base64EncodedHashKey:  base64StdKey(localDevHashKey),
-				Base64EncodedBlockKey: base64StdKey(localDevBlockKey),
-				Lifetime:              refreshTokenTTL,
-			},
+			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL)},
 		),
+		Keys: config.KeysConfig{
+			TokenSigningKey: primitivesconfig.Secret(base64URLKey(localDevSigningKey)),
+			CookieBlockKey:  primitivesconfig.Secret(base64StdKey(localDevBlockKey)),
+		},
 	}
 }
 
@@ -154,13 +153,11 @@ func buildProductionConfig() *config.Config {
 		Config: platform(
 			logging.InfoLevel,
 			"/data/nosmallparts.db",
-			base64URLKey(productionSigningKeyMarker),
-			&cookies.Config{
-				Base64EncodedHashKey:  base64StdKey(replaceAtDeploy),
-				Base64EncodedBlockKey: base64StdKey(productionBlockKeyMarker),
-				Lifetime:              refreshTokenTTL,
-				SecureOnly:            true,
-			},
+			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL), SecureOnly: true},
 		),
+		Keys: config.KeysConfig{
+			TokenSigningKey: primitivesconfig.Secret(base64URLKey(productionSigningKeyMarker)),
+			CookieBlockKey:  primitivesconfig.Secret(base64StdKey(productionBlockKeyMarker)),
+		},
 	}
 }

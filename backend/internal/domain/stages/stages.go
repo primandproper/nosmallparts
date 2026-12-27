@@ -13,8 +13,8 @@ import (
 	"crypto/rand"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The refusals a caller branches on.

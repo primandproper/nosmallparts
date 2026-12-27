@@ -46,14 +46,14 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/livekit"
 
 	"github.com/primandproper/platform-go/v15/service"
-	primitivesconfig "github.com/primandproper/primitives-go/v2/config"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	profilingnoop "github.com/primandproper/primitives-go/v2/observability/profiling/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	profilingnoop "github.com/primandproper/primitives-go/v3/observability/profiling/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -102,6 +102,10 @@ type Config struct {
 	// environment, never a checked-in file; a deployment naming none runs
 	// without video.
 	LiveKit livekit.Config `envPrefix:"LIVEKIT_" json:"livekit"`
+
+	// Keys is the key material behind the tokens and encryption blocks. It has
+	// no prefix of its own, so each key keeps the variable it always had.
+	Keys KeysConfig `json:"keys"`
 
 	// AdminEmails are the addresses whose holders may delete any script and
 	// switch one off. They are matched case-insensitively against the signed-in
@@ -273,6 +277,7 @@ func (c *Config) ValidateForServing(ctx context.Context) error {
 		"signIn":     c.SignIn != nil,
 		"tokens":     c.Tokens != nil,
 		"cookies":    c.Cookies != nil,
+		"encryption": c.Encryption != nil,
 		"routing":    c.Routing != nil,
 		"httpServer": c.HTTPServer != nil,
 		"grpcServer": c.GRPCServer != nil,

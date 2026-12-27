@@ -4,7 +4,7 @@ primary_region = "ord"
 [build]
 
 # The image carries its config. Secrets are set with `fly secrets set`, never
-# here: NOSMALLPARTS_TOKENS_SIGNING_KEY, NOSMALLPARTS_COOKIES_HASH_KEY and
+# here: NOSMALLPARTS_TOKENS_SIGNING_KEY and
 # NOSMALLPARTS_COOKIES_BLOCK_KEY (base64), NOSMALLPARTS_LIVEKIT_API_KEY,
 # NOSMALLPARTS_LIVEKIT_API_SECRET and NOSMALLPARTS_LIVEKIT_URL for video, and
 # NOSMALLPARTS_ADMIN_EMAILS (comma-separated) for admins.

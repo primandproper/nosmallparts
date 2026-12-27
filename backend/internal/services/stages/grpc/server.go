@@ -15,12 +15,12 @@ import (
 
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 	"github.com/primandproper/platform-go/v15/callers"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	ratelimitinggrpc "github.com/primandproper/primitives-go/v2/ratelimiting/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	ratelimitinggrpc "github.com/primandproper/primitives-go/v3/ratelimiting/grpc"
 
 	"github.com/oklog/ulid/v2"
 	"google.golang.org/grpc"

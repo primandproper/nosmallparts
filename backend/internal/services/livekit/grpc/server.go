@@ -13,10 +13,10 @@ import (
 
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 	"github.com/primandproper/platform-go/v15/callers"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

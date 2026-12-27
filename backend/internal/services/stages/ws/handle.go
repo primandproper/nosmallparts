@@ -17,7 +17,7 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/proto/stagepb"
 	scriptsgrpc "github.com/primandproper/nosmallparts/backend/internal/services/scripts/grpc"
 
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/oklog/ulid/v2"
 	"google.golang.org/protobuf/encoding/protojson"

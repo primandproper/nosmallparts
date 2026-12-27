@@ -57,7 +57,7 @@ development, `backend/config/production.json` in the image. Both are generated b
 
 A deploy sets these as secrets:
 
-- `NOSMALLPARTS_TOKENS_SIGNING_KEY`, `NOSMALLPARTS_COOKIES_HASH_KEY`, `NOSMALLPARTS_COOKIES_BLOCK_KEY`: base64 keys.
+- `NOSMALLPARTS_TOKENS_SIGNING_KEY`, `NOSMALLPARTS_COOKIES_BLOCK_KEY`: base64 keys.
   The production config holds placeholders, never real values.
 - `NOSMALLPARTS_LIVEKIT_API_KEY`, `NOSMALLPARTS_LIVEKIT_API_SECRET`, `NOSMALLPARTS_LIVEKIT_URL`: optional. Unset,
   video answers `FAILED_PRECONDITION` and the app shows a friendly placeholder.

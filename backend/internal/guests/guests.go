@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 
 	"github.com/oklog/ulid/v2"
 	"google.golang.org/grpc/metadata"

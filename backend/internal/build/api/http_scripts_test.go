@@ -21,7 +21,7 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/proto/stagepb"
 
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/shoenig/test"
 	"github.com/shoenig/test/must"
