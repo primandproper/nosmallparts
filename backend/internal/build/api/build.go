@@ -37,7 +37,7 @@ import (
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
-	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
+	"github.com/primandproper/primitives-go/v3/cookies"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
@@ -84,8 +84,13 @@ func BuildInjector(ctx context.Context, cfg *config.Config) (*do.RootScope, erro
 		return cfg.TokenKeyset()
 	})
 
-	do.Provide(i, func(_ do.Injector) (encryption.Keyset, error) {
-		return cfg.CookieKeyset()
+	do.Provide(i, func(i do.Injector) (cookies.Encryptor, error) {
+		pillars, err := observability.InvokePillars(i)
+		if err != nil {
+			return nil, err
+		}
+
+		return cfg.CookieEncryptor(ctx, pillars)
 	})
 
 	service.Register(i, &cfg.Config)

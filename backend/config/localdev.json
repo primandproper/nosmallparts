@@ -2,7 +2,11 @@
 	"livekit": {},
 	"keys": {
 		"tokenSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA=",
-		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA="
+		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA=",
+		"cookieEncryption": {
+			"provider": "aes",
+			"currentKeyID": "k1"
+		}
 	},
 	"cookies": {
 		"lifetime": "720h0m0s"
@@ -19,10 +23,6 @@
 	},
 	"encoding": {
 		"contentType": "application/json"
-	},
-	"encryption": {
-		"provider": "aes",
-		"currentKeyID": "k1"
 	},
 	"grpcServer": {
 		"port": 50051

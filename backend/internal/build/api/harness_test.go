@@ -99,10 +99,11 @@ func testConfig(dir string) *config.Config {
 		Cookies: &cookies.Config{
 			Lifetime: primitivesconfig.Duration(time.Hour),
 		},
-		Encryption: &encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: "k1"},
 		Keys: config.KeysConfig{
 			TokenSigningKey: primitivesconfig.Secret(base64.URLEncoding.EncodeToString([]byte("nosmallparts-test-signing-key-00"))),
 			CookieBlockKey:  primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-block-key-0000"))),
+
+			CookieEncryption: encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: "k1"},
 		},
 		Encoding: &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{

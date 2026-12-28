@@ -85,6 +85,11 @@ func base64StdKey(raw string) string {
 	return base64.StdEncoding.EncodeToString([]byte(raw))
 }
 
+// cookieEncryption is the cipher the cookie key is used under, and its ID.
+func cookieEncryption() encryptioncfg.Config {
+	return encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: currentKeyID}
+}
+
 // platform is what both environments share: every subsystem present, the
 // table prefixes left at their defaults because nosmallparts has the database
 // to itself, and migrations run on boot because one machine owns the file.
@@ -116,9 +121,8 @@ func platform(level logging.Level, databasePath string, cookieConfig *cookies.Co
 			Audience:     tokenIssuer,
 			CurrentKeyID: currentKeyID,
 		},
-		Cookies:    cookieConfig,
-		Encryption: &encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: currentKeyID},
-		Encoding:   &encoding.Config{ContentType: "application/json"},
+		Cookies:  cookieConfig,
+		Encoding: &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{
 			Provider: routingcfg.ProviderStdlib,
 			Stdlib:   &stdlib.Config{ServiceName: config.DefaultServiceName},
@@ -139,8 +143,9 @@ func buildLocalDevConfig() *config.Config {
 			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL)},
 		),
 		Keys: config.KeysConfig{
-			TokenSigningKey: primitivesconfig.Secret(base64URLKey(localDevSigningKey)),
-			CookieBlockKey:  primitivesconfig.Secret(base64StdKey(localDevBlockKey)),
+			TokenSigningKey:  primitivesconfig.Secret(base64URLKey(localDevSigningKey)),
+			CookieBlockKey:   primitivesconfig.Secret(base64StdKey(localDevBlockKey)),
+			CookieEncryption: cookieEncryption(),
 		},
 	}
 }
@@ -156,8 +161,9 @@ func buildProductionConfig() *config.Config {
 			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL), SecureOnly: true},
 		),
 		Keys: config.KeysConfig{
-			TokenSigningKey: primitivesconfig.Secret(base64URLKey(productionSigningKeyMarker)),
-			CookieBlockKey:  primitivesconfig.Secret(base64StdKey(productionBlockKeyMarker)),
+			TokenSigningKey:  primitivesconfig.Secret(base64URLKey(productionSigningKeyMarker)),
+			CookieBlockKey:   primitivesconfig.Secret(base64StdKey(productionBlockKeyMarker)),
+			CookieEncryption: cookieEncryption(),
 		},
 	}
 }

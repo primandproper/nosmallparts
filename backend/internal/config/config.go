@@ -103,7 +103,7 @@ type Config struct {
 	// without video.
 	LiveKit livekit.Config `envPrefix:"LIVEKIT_" json:"livekit"`
 
-	// Keys is the key material behind the tokens and encryption blocks. It has
+	// Keys is the key material behind the tokens and cookies blocks. It has
 	// no prefix of its own, so each key keeps the variable it always had.
 	Keys KeysConfig `json:"keys"`
 
@@ -277,7 +277,6 @@ func (c *Config) ValidateForServing(ctx context.Context) error {
 		"signIn":     c.SignIn != nil,
 		"tokens":     c.Tokens != nil,
 		"cookies":    c.Cookies != nil,
-		"encryption": c.Encryption != nil,
 		"routing":    c.Routing != nil,
 		"httpServer": c.HTTPServer != nil,
 		"grpcServer": c.GRPCServer != nil,

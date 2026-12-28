@@ -184,6 +184,18 @@ const (
 	// `Config.Config.Cookies.Domain`.
 	CookiesDomainEnvVarKey = "NOSMALLPARTS_COOKIES_DOMAIN"
 
+	// CookiesEncryptionCurrentKeyIDEnvVarKey is the environment variable name to set to override
+	// `Config.Keys.CookieEncryption.CurrentKeyID`.
+	CookiesEncryptionCurrentKeyIDEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_CURRENT_KEY_ID"
+
+	// CookiesEncryptionKeyProvidersEnvVarKey is the environment variable name to set to override
+	// `Config.Keys.CookieEncryption.KeyProviders`.
+	CookiesEncryptionKeyProvidersEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_KEY_PROVIDERS"
+
+	// CookiesEncryptionProviderEnvVarKey is the environment variable name to set to override
+	// `Config.Keys.CookieEncryption.Provider`.
+	CookiesEncryptionProviderEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_PROVIDER"
+
 	// CookiesLifetimeEnvVarKey is the environment variable name to set to override
 	// `Config.Config.Cookies.Lifetime`.
 	CookiesLifetimeEnvVarKey = "NOSMALLPARTS_COOKIES_LIFETIME"
