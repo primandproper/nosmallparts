@@ -1,5 +1,9 @@
 {
 	"livekit": {},
+	"keys": {
+		"tokenSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA=",
+		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA="
+	},
 	"cookies": {
 		"lifetime": "720h0m0s"
 	},
@@ -30,8 +34,8 @@
 		"port": 3001
 	},
 	"identity": {
-		"invitationTTL": 604800000000000,
-		"maxInvitationTTL": 2592000000000000
+		"invitationTTL": "168h0m0s",
+		"maxInvitationTTL": "720h0m0s"
 	},
 	"routing": {
 		"stdlibConfig": {
@@ -49,10 +53,10 @@
 			"sweepJob": {
 				"interval": "5m0s"
 			},
-			"ttl": 2592000000000000
+			"ttl": "720h0m0s"
 		},
 		"registration": {},
-		"tokenTTL": 900000000000
+		"tokenTTL": "15m0s"
 	},
 	"tokens": {
 		"provider": "jwt",
@@ -77,11 +81,7 @@
 			"serviceName": "nosmallparts"
 		}
 	},
-	"shutdownTimeout": 30000000000,
-	"keys": {
-		"tokenSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA=",
-		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA="
-	},
+	"shutdownTimeout": "30s",
 	"stages": {
 		"hostGrace": 15000000000,
 		"vacancyClaim": 45000000000,

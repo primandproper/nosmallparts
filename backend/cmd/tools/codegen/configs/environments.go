@@ -104,11 +104,11 @@ func platform(level logging.Level, databasePath string, cookieConfig *cookies.Co
 			WriteConnection: databasecfg.ConnectionDetails{Database: databasePath},
 			RunMigrations:   true,
 		},
-		Identity: &identitycfg.Config{InvitationTTL: invitationTTL},
+		Identity: &identitycfg.Config{InvitationTTL: primitivesconfig.Duration(invitationTTL)},
 		SignIn: &signincfg.Config{
 			DefaultOwnerRoles: []string{ownerRole},
-			TokenTTL:          accessTokenTTL,
-			RefreshTokens:     signincfg.RefreshTokensConfig{TTL: refreshTokenTTL},
+			TokenTTL:          primitivesconfig.Duration(accessTokenTTL),
+			RefreshTokens:     signincfg.RefreshTokensConfig{TTL: primitivesconfig.Duration(refreshTokenTTL)},
 		},
 		Tokens: &tokenscfg.Config{
 			Provider:     tokenscfg.ProviderJWT,

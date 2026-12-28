@@ -85,7 +85,7 @@ func testConfig(dir string) *config.Config {
 			RunMigrations:   true,
 			MaxPingAttempts: 1,
 		},
-		Identity: &identitycfg.Config{InvitationTTL: time.Hour},
+		Identity: &identitycfg.Config{InvitationTTL: primitivesconfig.Duration(time.Hour)},
 		SignIn: &signincfg.Config{
 			DefaultOwnerRoles: []string{"owner"},
 			RefreshTokens:     signincfg.RefreshTokensConfig{SweepInterval: pointer.To(primitivesconfig.Duration(0))},
