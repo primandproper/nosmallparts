@@ -12,6 +12,7 @@ import (
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
 	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/encoding"
@@ -66,23 +67,15 @@ const (
 	localDevBlockKey   = "nosmallparts-localdev-blockkey00"
 )
 
-// The production markers decode cleanly at the right lengths so the rendered
-// file validates; the environment replaces each at deploy.
-const (
-	productionSigningKeyMarker = "REPLACE_AT_DEPLOY_signing_key_00"
-	productionBlockKeyMarker   = "REPLACE_AT_DEPLOY_block_key_0000"
-)
-
 // currentKeyID names the one key each keyset holds. Rotating means a second
 // key and a new name here.
 const currentKeyID = "k1"
 
-func base64URLKey(raw string) string {
-	return base64.URLEncoding.EncodeToString([]byte(raw))
-}
-
-func base64StdKey(raw string) string {
-	return base64.StdEncoding.EncodeToString([]byte(raw))
+// keys is a keyset of one, under currentKeyID.
+func keys(raw string) map[string]primitivesconfig.Secret {
+	return map[string]primitivesconfig.Secret{
+		currentKeyID: primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte(raw))),
+	}
 }
 
 // cookieEncryption is the cipher the cookie key is used under, and its ID.
@@ -143,16 +136,18 @@ func buildLocalDevConfig() *config.Config {
 			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL)},
 		),
 		Keys: config.KeysConfig{
-			TokenSigningKey:  primitivesconfig.Secret(base64URLKey(localDevSigningKey)),
-			CookieBlockKey:   primitivesconfig.Secret(base64StdKey(localDevBlockKey)),
-			CookieEncryption: cookieEncryption(),
+			Tokens: tokenscfg.KeysConfig{Keys: keys(localDevSigningKey)},
+			Cookies: cookiescfg.EncryptorConfig{
+				Config:     cookieEncryption(),
+				KeysConfig: encryptioncfg.KeysConfig{Keys: keys(localDevBlockKey)},
+			},
 		},
 	}
 }
 
 // buildProductionConfig is the config for the Fly deployment: info logging,
-// the database on the /data volume, and secure cookies keyed from the
-// environment.
+// the database on the /data volume, and secure cookies. The keys come from the
+// environment alone, so a deploy that sets none does not start.
 func buildProductionConfig() *config.Config {
 	return &config.Config{
 		Config: platform(
@@ -161,9 +156,7 @@ func buildProductionConfig() *config.Config {
 			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL), SecureOnly: true},
 		),
 		Keys: config.KeysConfig{
-			TokenSigningKey:  primitivesconfig.Secret(base64URLKey(productionSigningKeyMarker)),
-			CookieBlockKey:   primitivesconfig.Secret(base64StdKey(productionBlockKeyMarker)),
-			CookieEncryption: cookieEncryption(),
+			Cookies: cookiescfg.EncryptorConfig{Config: cookieEncryption()},
 		},
 	}
 }

@@ -176,24 +176,24 @@ const (
 	// `Config.Config.Comments.TablePrefix`.
 	CommentsTablePrefixEnvVarKey = "NOSMALLPARTS_COMMENTS_TABLE_PREFIX"
 
-	// CookiesBlockKeyEnvVarKey is the environment variable name to set to override
-	// `Config.Keys.CookieBlockKey`.
-	CookiesBlockKeyEnvVarKey = "NOSMALLPARTS_COOKIES_BLOCK_KEY"
-
 	// CookiesDomainEnvVarKey is the environment variable name to set to override
 	// `Config.Config.Cookies.Domain`.
 	CookiesDomainEnvVarKey = "NOSMALLPARTS_COOKIES_DOMAIN"
 
 	// CookiesEncryptionCurrentKeyIDEnvVarKey is the environment variable name to set to override
-	// `Config.Keys.CookieEncryption.CurrentKeyID`.
+	// `Config.Keys.Cookies.Config.CurrentKeyID`.
 	CookiesEncryptionCurrentKeyIDEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_CURRENT_KEY_ID"
 
+	// CookiesEncryptionKeysEnvVarKey is the environment variable name to set to override
+	// `Config.Keys.Cookies.KeysConfig.Keys`.
+	CookiesEncryptionKeysEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_KEYS"
+
 	// CookiesEncryptionKeyProvidersEnvVarKey is the environment variable name to set to override
-	// `Config.Keys.CookieEncryption.KeyProviders`.
+	// `Config.Keys.Cookies.Config.KeyProviders`.
 	CookiesEncryptionKeyProvidersEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_KEY_PROVIDERS"
 
 	// CookiesEncryptionProviderEnvVarKey is the environment variable name to set to override
-	// `Config.Keys.CookieEncryption.Provider`.
+	// `Config.Keys.Cookies.Config.Provider`.
 	CookiesEncryptionProviderEnvVarKey = "NOSMALLPARTS_COOKIES_ENCRYPTION_PROVIDER"
 
 	// CookiesLifetimeEnvVarKey is the environment variable name to set to override
@@ -2760,13 +2760,13 @@ const (
 	// `Config.Config.Tokens.Issuer`.
 	TokensIssuerEnvVarKey = "NOSMALLPARTS_TOKENS_ISSUER"
 
+	// TokensKeysEnvVarKey is the environment variable name to set to override
+	// `Config.Keys.Tokens.Keys`.
+	TokensKeysEnvVarKey = "NOSMALLPARTS_TOKENS_KEYS"
+
 	// TokensProviderEnvVarKey is the environment variable name to set to override
 	// `Config.Config.Tokens.Provider`.
 	TokensProviderEnvVarKey = "NOSMALLPARTS_TOKENS_PROVIDER"
-
-	// TokensSigningKeyEnvVarKey is the environment variable name to set to override
-	// `Config.Keys.TokenSigningKey`.
-	TokensSigningKeyEnvVarKey = "NOSMALLPARTS_TOKENS_SIGNING_KEY"
 
 	// UploadsDebugEnvVarKey is the environment variable name to set to override
 	// `Config.Config.Uploads.Debug`.

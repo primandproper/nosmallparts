@@ -1,80 +1,19 @@
 package config
 
 import (
-	"context"
-	"encoding/base64"
-
-	"github.com/primandproper/primitives-go/v3/authentication/tokens"
-	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
-	"github.com/primandproper/primitives-go/v3/cookies"
-	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
-	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
-	platformerrors "github.com/primandproper/primitives-go/v3/errors"
-	"github.com/primandproper/primitives-go/v3/observability"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
 )
 
-// KeysConfig is the key material a serving process needs. The platform's own
-// blocks name which key is current and never hold one, so the keys are read
-// here and handed to the injector as keysets.
+// KeysConfig is the key material a serving process needs, each key in base64
+// under an ID. The platform's tokens block names which signing key is current
+// and holds none, and the cookie ring is configured whole.
 //
-// Each is base64: the signing key in the URL alphabet, the cookie key in the
-// standard one. Both decode to 32 bytes.
-//
-// CookieEncryption is here rather than in the platform's encryption block
-// because that block builds the ring everything else encrypts with, and cookie
-// keys rotate on their own schedule.
+// Rotating means adding the new key everywhere first, then changing the current
+// ID.
 type KeysConfig struct {
 	_ struct{} `json:"-"`
 
-	TokenSigningKey primitivesconfig.Secret `env:"TOKENS_SIGNING_KEY" json:"tokenSigningKey,omitzero"`
-	CookieBlockKey  primitivesconfig.Secret `env:"COOKIES_BLOCK_KEY"  json:"cookieBlockKey,omitzero"`
-
-	CookieEncryption encryptioncfg.Config `envPrefix:"COOKIES_ENCRYPTION_" json:"cookieEncryption"`
-}
-
-// TokenKeyset is the signing key under the ID the tokens block names as current.
-func (c *Config) TokenKeyset() (tokens.Keyset, error) {
-	key, err := decodeKey(base64.URLEncoding, c.Keys.TokenSigningKey)
-	if err != nil {
-		return nil, platformerrors.Wrap(err, "reading "+EnvVarPrefix+"TOKENS_SIGNING_KEY")
-	}
-
-	return tokens.Keyset{tokens.KeyID(c.Tokens.CurrentKeyID): key}, nil
-}
-
-// CookieEncryptor is the ring cookies are sealed with, holding the cookie key
-// under the ID CookieEncryption names as current.
-func (c *Config) CookieEncryptor(ctx context.Context, pillars *observability.Pillars) (cookies.Encryptor, error) {
-	key, err := decodeKey(base64.StdEncoding, c.Keys.CookieBlockKey)
-	if err != nil {
-		return nil, platformerrors.Wrap(err, "reading "+EnvVarPrefix+"COOKIES_BLOCK_KEY")
-	}
-
-	cfg := &c.Keys.CookieEncryption
-
-	ring, err := encryptioncfg.NewKeyring(
-		ctx,
-		cfg,
-		encryption.Keyset{encryption.KeyID(cfg.CurrentKeyID): key},
-		encryptioncfg.WithPillars(pillars),
-	)
-	if err != nil {
-		return nil, platformerrors.Wrap(err, "building the cookie key ring")
-	}
-
-	return ring, nil
-}
-
-func decodeKey(enc *base64.Encoding, secret primitivesconfig.Secret) ([]byte, error) {
-	if secret.Reveal() == "" {
-		return nil, platformerrors.Wrap(platformerrors.ErrEmptyInputParameter, "no key is set")
-	}
-
-	key, err := enc.DecodeString(secret.Reveal())
-	if err != nil {
-		// The decoder's error quotes only an offset, never the key.
-		return nil, platformerrors.Wrap(err, "decoding the key")
-	}
-
-	return key, nil
+	Tokens  tokenscfg.KeysConfig       `envPrefix:"TOKENS_"             json:"tokens"`
+	Cookies cookiescfg.EncryptorConfig `envPrefix:"COOKIES_ENCRYPTION_" json:"cookies"`
 }

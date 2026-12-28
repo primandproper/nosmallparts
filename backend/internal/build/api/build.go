@@ -36,8 +36,9 @@ import (
 	"github.com/primandproper/primitives-go/v3/authentication"
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
-	"github.com/primandproper/primitives-go/v3/cookies"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
@@ -80,18 +81,11 @@ func BuildInjector(ctx context.Context, cfg *config.Config) (*do.RootScope, erro
 		return migrations.NewMigrator(pillars.Logger)
 	})
 
-	do.Provide(i, func(_ do.Injector) (tokens.Keyset, error) {
-		return cfg.TokenKeyset()
-	})
+	do.ProvideValue(i, &cfg.Keys.Tokens)
+	tokenscfg.RegisterKeyset(i)
 
-	do.Provide(i, func(i do.Injector) (cookies.Encryptor, error) {
-		pillars, err := observability.InvokePillars(i)
-		if err != nil {
-			return nil, err
-		}
-
-		return cfg.CookieEncryptor(ctx, pillars)
-	})
+	do.ProvideValue(i, &cfg.Keys.Cookies)
+	cookiescfg.RegisterEncryptor(i)
 
 	service.Register(i, &cfg.Config)
 	registerClientSafe()

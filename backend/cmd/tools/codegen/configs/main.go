@@ -27,6 +27,8 @@ func main() {
 			Name:   "localdev",
 			Path:   "config/localdev.json",
 			Config: buildLocalDevConfig(),
+			// localdev's keys open nothing outside a laptop.
+			Options: []primitivesconfig.RenderOption{primitivesconfig.WithSecretsRevealed()},
 		},
 		{
 			Name:   "production",
@@ -35,9 +37,7 @@ func main() {
 		},
 	}
 
-	// localdev's credentials open nothing outside a laptop, and production's are
-	// placeholders the environment replaces, so both are written out.
-	if err := primitivesconfig.RenderJSONFiles(context.Background(), envs, primitivesconfig.WithSecretsRevealed()); err != nil {
+	if err := primitivesconfig.RenderJSONFiles(context.Background(), envs); err != nil {
 		log.Fatalf("rendering configs: %v", err)
 	}
 

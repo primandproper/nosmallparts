@@ -104,7 +104,7 @@ type Config struct {
 	LiveKit livekit.Config `envPrefix:"LIVEKIT_" json:"livekit"`
 
 	// Keys is the key material behind the tokens and cookies blocks. It has
-	// no prefix of its own, so each key keeps the variable it always had.
+	// no prefix of its own, so each keyset sits beside the block that uses it.
 	Keys KeysConfig `json:"keys"`
 
 	// AdminEmails are the addresses whose holders may delete any script and

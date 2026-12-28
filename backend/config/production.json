@@ -1,9 +1,8 @@
 {
 	"livekit": {},
 	"keys": {
-		"tokenSigningKey": "UkVQTEFDRV9BVF9ERVBMT1lfc2lnbmluZ19rZXlfMDA=",
-		"cookieBlockKey": "UkVQTEFDRV9BVF9ERVBMT1lfYmxvY2tfa2V5XzAwMDA=",
-		"cookieEncryption": {
+		"tokens": {},
+		"cookies": {
 			"provider": "aes",
 			"currentKeyID": "k1"
 		}

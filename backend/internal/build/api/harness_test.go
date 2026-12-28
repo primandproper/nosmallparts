@@ -27,6 +27,7 @@ import (
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
 	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
 	"github.com/primandproper/primitives-go/v3/encoding"
@@ -100,10 +101,15 @@ func testConfig(dir string) *config.Config {
 			Lifetime: primitivesconfig.Duration(time.Hour),
 		},
 		Keys: config.KeysConfig{
-			TokenSigningKey: primitivesconfig.Secret(base64.URLEncoding.EncodeToString([]byte("nosmallparts-test-signing-key-00"))),
-			CookieBlockKey:  primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-block-key-0000"))),
-
-			CookieEncryption: encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: "k1"},
+			Tokens: tokenscfg.KeysConfig{Keys: map[string]primitivesconfig.Secret{
+				"k1": primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-signing-key-00"))),
+			}},
+			Cookies: cookiescfg.EncryptorConfig{
+				Config: encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: "k1"},
+				KeysConfig: encryptioncfg.KeysConfig{Keys: map[string]primitivesconfig.Secret{
+					"k1": primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte("nosmallparts-test-block-key-0000"))),
+				}},
+			},
 		},
 		Encoding: &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{

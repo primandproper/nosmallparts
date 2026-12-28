@@ -1,9 +1,15 @@
 {
 	"livekit": {},
 	"keys": {
-		"tokenSigningKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA=",
-		"cookieBlockKey": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA=",
-		"cookieEncryption": {
+		"tokens": {
+			"keys": {
+				"k1": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LXNpZ25pbmctMDA="
+			}
+		},
+		"cookies": {
+			"keys": {
+				"k1": "bm9zbWFsbHBhcnRzLWxvY2FsZGV2LWJsb2Nra2V5MDA="
+			},
 			"provider": "aes",
 			"currentKeyID": "k1"
 		}
