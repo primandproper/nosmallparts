@@ -45,7 +45,7 @@ import (
 
 	"github.com/primandproper/nosmallparts/backend/internal/livekit"
 
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/service"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"

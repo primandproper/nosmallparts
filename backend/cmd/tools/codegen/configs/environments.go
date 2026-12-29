@@ -6,9 +6,9 @@ import (
 
 	"github.com/primandproper/nosmallparts/backend/internal/config"
 
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/service"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/service"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/cookies"

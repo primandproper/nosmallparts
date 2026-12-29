@@ -11,8 +11,8 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/livekit"
 	"github.com/primandproper/nosmallparts/backend/internal/proto/livekitpb"
 
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/callers"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

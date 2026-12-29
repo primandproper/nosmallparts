@@ -14,9 +14,9 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/domain/scripts"
 	"github.com/primandproper/nosmallparts/backend/internal/proto/scriptspb"
 
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/callers"
-	"github.com/primandproper/platform-go/v15/identity"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	"github.com/primandproper/platform-go/v16/identity"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability"
