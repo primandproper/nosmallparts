@@ -57,8 +57,9 @@ development, `backend/config/production.json` in the image. Both are generated b
 
 A deploy sets these as secrets:
 
-- `NOSMALLPARTS_TOKENS_SIGNING_KEY`, `NOSMALLPARTS_COOKIES_HASH_KEY`, `NOSMALLPARTS_COOKIES_BLOCK_KEY`: base64 keys.
-  The production config holds placeholders, never real values.
+- `NOSMALLPARTS_TOKENS_KEYS`, `NOSMALLPARTS_COOKIES_ENCRYPTION_KEYS`: 32-byte keys, as `k1:<base64>`. Without them the
+  server does not start. To rotate, set `k1:<old>,k2:<new>`, then set `NOSMALLPARTS_TOKENS_CURRENT_KEY_ID` or
+  `NOSMALLPARTS_COOKIES_ENCRYPTION_CURRENT_KEY_ID` to `k2`.
 - `NOSMALLPARTS_LIVEKIT_API_KEY`, `NOSMALLPARTS_LIVEKIT_API_SECRET`, `NOSMALLPARTS_LIVEKIT_URL`: optional. Unset,
   video answers `FAILED_PRECONDITION` and the app shows a friendly placeholder.
 - `NOSMALLPARTS_ADMIN_EMAILS`: comma-separated, case-insensitive. Admins can delete any script and toggle its

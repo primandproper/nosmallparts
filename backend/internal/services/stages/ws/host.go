@@ -8,7 +8,7 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/domain/stages"
 	"github.com/primandproper/nosmallparts/backend/internal/proto/stagepb"
 
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/oklog/ulid/v2"
 )

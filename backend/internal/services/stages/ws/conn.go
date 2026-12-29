@@ -7,7 +7,7 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/domain/stages"
 	"github.com/primandproper/nosmallparts/backend/internal/proto/stagepb"
 
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/encoding/protojson"

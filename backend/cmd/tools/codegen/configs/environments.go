@@ -6,20 +6,23 @@ import (
 
 	"github.com/primandproper/nosmallparts/backend/internal/config"
 
-	signincfg "github.com/primandproper/platform-go/v15/authentication/signin/config"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/service"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/cookies"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/stdlib"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
-	httpserver "github.com/primandproper/primitives-go/v2/server/http"
+	signincfg "github.com/primandproper/platform-go/v16/authentication/signin/config"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/service"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/cookies"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/stdlib"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
+	httpserver "github.com/primandproper/primitives-go/v3/server/http"
 )
 
 // Each builder returns a fully-formed *config.Config for one environment. The
@@ -35,12 +38,6 @@ import (
 // gRPC-web.
 
 const (
-	// replaceAtDeploy marks a secret the deployment supplies through the
-	// environment. Every one has a NOSMALLPARTS_ variable in the envvars
-	// package, so a deployment that forgot one fails loudly at the provider
-	// rather than quietly with a placeholder.
-	replaceAtDeploy = "REPLACE_AT_DEPLOY"
-
 	// httpPort is the one port a browser reaches: the web app, gRPC-web and
 	// the stage WebSocket. The native gRPC listener stays internal.
 	httpPort = 3001
@@ -67,29 +64,29 @@ const (
 // seal nothing outside a laptop.
 const (
 	localDevSigningKey = "nosmallparts-localdev-signing-00"
-	localDevHashKey    = "nosmallparts-localdev-cookie-hash-key-000"
 	localDevBlockKey   = "nosmallparts-localdev-blockkey00"
 )
 
-// The production markers decode cleanly at the right lengths so the rendered
-// file validates; the environment replaces each at deploy.
-const (
-	productionSigningKeyMarker = "REPLACE_AT_DEPLOY_signing_key_00"
-	productionBlockKeyMarker   = "REPLACE_AT_DEPLOY_block_key_0000"
-)
+// currentKeyID names the one key each keyset holds. Rotating means a second
+// key and a new name here.
+const currentKeyID = "k1"
 
-func base64URLKey(raw string) string {
-	return base64.URLEncoding.EncodeToString([]byte(raw))
+// keys is a keyset of one, under currentKeyID.
+func keys(raw string) map[string]primitivesconfig.Secret {
+	return map[string]primitivesconfig.Secret{
+		currentKeyID: primitivesconfig.Secret(base64.StdEncoding.EncodeToString([]byte(raw))),
+	}
 }
 
-func base64StdKey(raw string) string {
-	return base64.StdEncoding.EncodeToString([]byte(raw))
+// cookieEncryption is the cipher the cookie key is used under, and its ID.
+func cookieEncryption() encryptioncfg.Config {
+	return encryptioncfg.Config{Provider: encryptioncfg.ProviderAES, CurrentKeyID: currentKeyID}
 }
 
 // platform is what both environments share: every subsystem present, the
 // table prefixes left at their defaults because nosmallparts has the database
 // to itself, and migrations run on boot because one machine owns the file.
-func platform(level logging.Level, databasePath, signingKey string, cookieKeys *cookies.Config) service.Config {
+func platform(level logging.Level, databasePath string, cookieConfig *cookies.Config) service.Config {
 	return service.Config{
 		Name: config.DefaultServiceName,
 		Observability: observability.Config{
@@ -105,19 +102,19 @@ func platform(level logging.Level, databasePath, signingKey string, cookieKeys *
 			WriteConnection: databasecfg.ConnectionDetails{Database: databasePath},
 			RunMigrations:   true,
 		},
-		Identity: &identitycfg.Config{InvitationTTL: invitationTTL},
+		Identity: &identitycfg.Config{InvitationTTL: primitivesconfig.Duration(invitationTTL)},
 		SignIn: &signincfg.Config{
 			DefaultOwnerRoles: []string{ownerRole},
-			TokenTTL:          accessTokenTTL,
-			RefreshTokens:     signincfg.RefreshTokensConfig{TTL: refreshTokenTTL},
+			TokenTTL:          primitivesconfig.Duration(accessTokenTTL),
+			RefreshTokens:     signincfg.RefreshTokensConfig{TTL: primitivesconfig.Duration(refreshTokenTTL)},
 		},
 		Tokens: &tokenscfg.Config{
-			Provider:                tokenscfg.ProviderJWT,
-			Issuer:                  tokenIssuer,
-			Audience:                tokenIssuer,
-			Base64EncodedSigningKey: signingKey,
+			Provider:     tokenscfg.ProviderJWT,
+			Issuer:       tokenIssuer,
+			Audience:     tokenIssuer,
+			CurrentKeyID: currentKeyID,
 		},
-		Cookies:  cookieKeys,
+		Cookies:  cookieConfig,
 		Encoding: &encoding.Config{ContentType: "application/json"},
 		Routing: &routingcfg.Config{
 			Provider: routingcfg.ProviderStdlib,
@@ -136,31 +133,30 @@ func buildLocalDevConfig() *config.Config {
 		Config: platform(
 			logging.DebugLevel,
 			"data/nosmallparts.db",
-			base64URLKey(localDevSigningKey),
-			&cookies.Config{
-				Base64EncodedHashKey:  base64StdKey(localDevHashKey),
-				Base64EncodedBlockKey: base64StdKey(localDevBlockKey),
-				Lifetime:              refreshTokenTTL,
-			},
+			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL)},
 		),
+		Keys: config.KeysConfig{
+			Tokens: tokenscfg.KeysConfig{Keys: keys(localDevSigningKey)},
+			Cookies: cookiescfg.EncryptorConfig{
+				Config:     cookieEncryption(),
+				KeysConfig: encryptioncfg.KeysConfig{Keys: keys(localDevBlockKey)},
+			},
+		},
 	}
 }
 
 // buildProductionConfig is the config for the Fly deployment: info logging,
-// the database on the /data volume, and secure cookies keyed from the
-// environment.
+// the database on the /data volume, and secure cookies. The keys come from the
+// environment alone, so a deploy that sets none does not start.
 func buildProductionConfig() *config.Config {
 	return &config.Config{
 		Config: platform(
 			logging.InfoLevel,
 			"/data/nosmallparts.db",
-			base64URLKey(productionSigningKeyMarker),
-			&cookies.Config{
-				Base64EncodedHashKey:  base64StdKey(replaceAtDeploy),
-				Base64EncodedBlockKey: base64StdKey(productionBlockKeyMarker),
-				Lifetime:              refreshTokenTTL,
-				SecureOnly:            true,
-			},
+			&cookies.Config{Lifetime: primitivesconfig.Duration(refreshTokenTTL), SecureOnly: true},
 		),
+		Keys: config.KeysConfig{
+			Cookies: cookiescfg.EncryptorConfig{Config: cookieEncryption()},
+		},
 	}
 }

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // MaxLength is the longest a display name may be, in characters.

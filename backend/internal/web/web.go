@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 )
 
 // Route is the pattern the app is mounted at: every GET no other route claims.
-const Route = "/"
+const Route = "/{path...}"
 
 const (
 	handlerName = "web_app_handler"

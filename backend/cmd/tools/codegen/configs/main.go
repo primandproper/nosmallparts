@@ -18,7 +18,7 @@ import (
 
 	"github.com/primandproper/nosmallparts/backend/internal/config"
 
-	primitivesconfig "github.com/primandproper/primitives-go/v2/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 )
 
 func main() {
@@ -27,6 +27,8 @@ func main() {
 			Name:   "localdev",
 			Path:   "config/localdev.json",
 			Config: buildLocalDevConfig(),
+			// localdev's keys open nothing outside a laptop.
+			Options: []primitivesconfig.RenderOption{primitivesconfig.WithSecretsRevealed()},
 		},
 		{
 			Name:   "production",

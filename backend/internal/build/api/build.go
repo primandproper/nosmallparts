@@ -28,22 +28,24 @@ import (
 	"github.com/primandproper/nosmallparts/backend/internal/services/stages/ws"
 	"github.com/primandproper/nosmallparts/backend/internal/web"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/identity"
-	identitycfg "github.com/primandproper/platform-go/v15/identity/config"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	grpcerrors "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	"github.com/primandproper/primitives-go/v2/routing"
-	grpcserver "github.com/primandproper/primitives-go/v2/server/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitycfg "github.com/primandproper/platform-go/v16/identity/config"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	cookiescfg "github.com/primandproper/primitives-go/v3/cookies/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	"github.com/primandproper/primitives-go/v3/routing"
+	grpcserver "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	"github.com/samber/do/v2"
 	"google.golang.org/grpc"
@@ -78,6 +80,12 @@ func BuildInjector(ctx context.Context, cfg *config.Config) (*do.RootScope, erro
 
 		return migrations.NewMigrator(pillars.Logger)
 	})
+
+	do.ProvideValue(i, &cfg.Keys.Tokens)
+	tokenscfg.RegisterKeyset(i)
+
+	do.ProvideValue(i, &cfg.Keys.Cookies)
+	cookiescfg.RegisterEncryptor(i)
 
 	service.Register(i, &cfg.Config)
 	registerClientSafe()
@@ -187,7 +195,7 @@ func registerAuth(i do.Injector) {
 	identitycfg.RegisterService(i)
 
 	do.Provide(i, func(_ do.Injector) (authentication.Authenticator, error) {
-		return argon2.NewArgon2Authenticator(), nil
+		return argon2.NewAuthenticator(&argon2.Config{})
 	})
 
 	do.ProvideValue(i, signin.PasswordPolicy(PasswordPolicy))
@@ -199,7 +207,7 @@ func registerAuth(i do.Injector) {
 			return nil, err
 		}
 
-		issuer, err := do.Invoke[tokens.Issuer](i)
+		verifier, err := do.Invoke[tokens.IssuerVerifier](i)
 		if err != nil {
 			return nil, err
 		}
@@ -221,7 +229,7 @@ func registerAuth(i do.Injector) {
 
 		// The sign-in check is what makes a sign-out stick: without it an
 		// access token outlives the login it came from until it expires.
-		return signingrpc.NewPrincipalExtractor(issuer, client, directory,
+		return signingrpc.NewPrincipalExtractor(verifier, client, directory,
 			signingrpc.WithSignInCheck(signIns),
 			signingrpc.WithExtractorPillars(pillars),
 		)

@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/nosmallparts/backend/internal/build/api"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	"github.com/spf13/cobra"
 )
